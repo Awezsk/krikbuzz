@@ -2,6 +2,7 @@ import type { IncomingMessage, Server } from 'node:http';
 import { WebSocket, WebSocketServer } from 'ws';
 import { pool } from './db.js';
 import type { Ball } from './engine.js';
+import { createClient } from 'redis';
 
 // buffer holds live balls while a new client is still getting missed ones.
 type Client = { ws: WebSocket; buffer: Ball[] | null; alive: boolean };
@@ -18,7 +19,7 @@ function send(ws: WebSocket, ball: Ball) {
   ws.send(JSON.stringify({ type: 'ball', ...ball }));
 }
 
-export function publish(matchId: string, ball: Ball) {
+function deliverBall(matchId: string, ball: Ball) {
   for (const client of rooms.get(matchId) ?? []) {
     if (client.buffer) client.buffer.push(ball);
     else send(client.ws, ball);
@@ -88,10 +89,41 @@ export function attachHub(server: Server) {
   }, 30_000);
 }
 // For messages without a seq, such as chat.
-export function broadcast(matchId: string, message: object) {
+function deliver(matchId: string, message: object) {
   const data = JSON.stringify(message);
   for (const client of rooms.get(matchId) ?? []) {
     if (client.ws.readyState === WebSocket.OPEN) client.ws.send(data);
   }
 }
 export const fansWatching = (matchId: string) => rooms.get(matchId)?.size ?? 0;
+
+// With REDIS_URL set, messages reach the fans on every server instance.
+const CHANNEL = 'krikbuzz';
+let redis: { isReady: boolean; publish(channel: string, data: string): Promise<unknown> } | null = null;
+
+export async function connectRedis(url = process.env.REDIS_URL) {
+  if (!url) return;
+  const sender = createClient({ url });
+  const receiver = sender.duplicate();
+  for (const client of [sender, receiver]) {
+    client.on('error', (err) => console.error('Redis:', err.message));
+    await client.connect();
+  }
+  await receiver.subscribe(CHANNEL, (data) => {
+    const { matchId, ball, message } = JSON.parse(data);
+    if (ball) deliverBall(matchId, ball);
+    else deliver(matchId, message);
+  });
+  redis = sender;
+}
+
+function share(payload: object, local: () => void) {
+  if (!redis?.isReady) return local();
+  redis.publish(CHANNEL, JSON.stringify(payload)).catch(() => local());
+}
+
+export const publish = (matchId: string, ball: Ball) =>
+  share({ matchId, ball }, () => deliverBall(matchId, ball));
+
+export const broadcast = (matchId: string, message: object) =>
+  share({ matchId, message }, () => deliver(matchId, message));
