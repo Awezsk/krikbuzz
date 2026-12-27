@@ -87,3 +87,10 @@ export function attachHub(server: Server) {
     }
   }, 30_000);
 }
+// For messages without a seq, such as chat.
+export function broadcast(matchId: string, message: object) {
+  const data = JSON.stringify(message);
+  for (const client of rooms.get(matchId) ?? []) {
+    if (client.ws.readyState === WebSocket.OPEN) client.ws.send(data);
+  }
+}

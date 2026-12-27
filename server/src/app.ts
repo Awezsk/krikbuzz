@@ -1,5 +1,6 @@
 import express, { type ErrorRequestHandler } from 'express';
 import { authRouter, requireAdmin, requireAuth } from './auth.js';
+import { chatRouter } from './chat.js';
 import { matchRouter } from './matches.js';
 import { predictionRouter } from './predictions.js';
 
@@ -13,6 +14,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/auth', authRouter);
 app.use('/api/matches', matchRouter);
 app.use('/api/matches', predictionRouter);
+app.use('/api/matches', chatRouter);
 
 app.get('/api/admin/ping', requireAuth, requireAdmin, (_req, res) => {
   res.json({ ok: true });
