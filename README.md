@@ -26,9 +26,8 @@ Tests: `npm test` in `server`.
 | G2 Innings summary | Done |
 | Offline PWA scorecard | Done |
 | Voice "Ask the match" | Done |
-| Push notifications | Not done |
+| Push notifications | Done |
 
-The simulator pauses after 10 idle minutes to save database hours, and resumes when someone visits.
 
 ## AI usage log
 | Used | For |
