@@ -4,6 +4,7 @@ import { authRouter, requireAdmin, requireAuth } from './auth.js';
 import { chatRouter } from './chat.js';
 import { matchRouter } from './matches.js';
 import { predictionRouter } from './predictions.js';
+import { fileURLToPath } from 'node:url';
 
 export const app = express();
 app.use(express.json({ limit: '10kb' }));
@@ -22,6 +23,7 @@ app.get('/api/admin/ping', requireAuth, requireAdmin, (_req, res) => {
   res.json({ ok: true });
 });
 
+app.use(express.static(fileURLToPath(new URL('../../web/dist', import.meta.url))));
 const onError: ErrorRequestHandler = (err, _req, res, _next) => {
   const status = err.status ?? 500;
   if (status >= 500) console.error(err);
