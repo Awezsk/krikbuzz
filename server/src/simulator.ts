@@ -1,4 +1,5 @@
 import { pool } from './db.js';
+import { publish } from './hub.js';
 import { nextBall, type Ball } from './engine.js';
 
 const INTERVAL_MS = 2500;
@@ -44,6 +45,7 @@ export async function bowl(matchId = 'demo'): Promise<Ball> {
     await client.query('commit');
 
     cache = { matchId, lastSeq: b.seq, balls: b.cycle === match.cycle ? [...history, b] : [b] };
+    publish(matchId, b);
     return b;
   } catch (err) {
     await client.query('rollback').catch(() => {});
