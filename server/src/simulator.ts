@@ -4,6 +4,7 @@ import { publish } from './hub.js';
 import { bucketFor, finishedOver, pointsFor, BUCKETS } from './predict-rules.js';
 import { queueCommentary } from './commentary.js';
 import { summarise } from './summary.js';
+import { lastVisit } from './activity.js';
 
 const INTERVAL_MS = 2500;
 const COLUMNS = 'seq, cycle, innings, over_no, ball_no, batter, bowler, runs_bat, extras, extra_type, wicket';
@@ -77,7 +78,7 @@ export function startSimulator(onBall: (ball: Ball) => void) {
   const tick = async () => {
     const started = Date.now();
     try {
-      onBall(await bowl());
+      if (fansWatching('demo') || Date.now() - lastVisit < 600_000) onBall(await bowl());
     } catch (err) {
       console.error('Simulator error:', (err as Error).message);
     }
@@ -85,4 +86,9 @@ export function startSimulator(onBall: (ball: Ball) => void) {
     setTimeout(tick, Math.max(0, INTERVAL_MS - (Date.now() - started)));
   };
   void tick();
+}
+
+function fansWatching(_matchId: string): boolean {
+  // Treat recent activity as a signal that someone is currently following the match.
+  return Date.now() - lastVisit < 600_000;
 }

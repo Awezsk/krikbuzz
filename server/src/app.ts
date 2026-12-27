@@ -6,6 +6,7 @@ import { matchRouter } from './matches.js';
 import { predictionRouter } from './predictions.js';
 import { fileURLToPath } from 'node:url';
 import { summaryRouter } from './summary.js';
+import { touch } from './activity.js';
 
 export const app = express();
 app.use(express.json({ limit: '10kb' }));
@@ -20,6 +21,7 @@ app.use('/api/matches', predictionRouter);
 app.use('/api/matches', chatRouter);
 app.use('/api/matches', askRouter);
 app.use('/api/matches', summaryRouter);
+app.use('/api/matches', (_req, _res, next) => { touch(); next(); });
 
 app.get('/api/admin/ping', requireAuth, requireAdmin, (_req, res) => {
   res.json({ ok: true });
