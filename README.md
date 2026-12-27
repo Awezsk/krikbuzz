@@ -22,7 +22,7 @@ Tests: `npm test` in `server`.
 | Feature | Status |
 |---|---|
 | M1 to M7 (mandatory) | Done |
-| G1 Redis scaling | Not done |
+| G1 Redis scaling | Added (set REDIS_URL; extra instances use SIMULATOR=off). Live link runs one instance |
 | G2 Innings summary | Done |
 | Offline PWA scorecard | Done |
 | Voice "Ask the match" | Done |
