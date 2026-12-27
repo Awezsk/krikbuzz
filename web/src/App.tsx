@@ -59,7 +59,7 @@ export default function App() {
         </div>
         <p role="status" className="status">
           {status === 'live' ? 'Live' : status === 'loading' ? 'Loading the match…'
-            : status === 'error' ? 'Cannot reach the server. Retrying…' : 'Reconnecting…'}
+            : status === 'error' ? balls.length ? 'Offline. Showing the last saved score.' : 'Cannot reach the server. Retrying…' : 'Reconnecting…'}
         </p>
         <div aria-live="polite" aria-atomic="true">
           <p>{TEAMS[innings - 1]}</p>

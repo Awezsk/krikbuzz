@@ -4,10 +4,27 @@ import { api, type Ball, type Chat } from './api';
 // Enough to cover a whole match cycle, so the score can be counted here.
 const KEEP = 300;
 
+function savedBalls(): Ball[] {
+  try {
+    return JSON.parse(localStorage.getItem('balls') ?? '[]');
+  } catch {
+    return [];
+  }
+}
+
 export function useLive() {
-  const [balls, setBalls] = useState<Ball[]>([]);
+  const [balls, setBalls] = useState<Ball[]>(savedBalls);
   const [chat, setChat] = useState<Chat[]>([]);
   const [status, setStatus] = useState<'loading' | 'live' | 'reconnecting' | 'error'>('loading');
+
+  // Changed: save the balls, so the score is there when offline.
+  useEffect(() => {
+    try {
+      if (balls.length) localStorage.setItem('balls', JSON.stringify(balls));
+    } catch {
+      // Storage is full or blocked. The live feed still works.
+    }
+  }, [balls]);
 
   useEffect(() => {
     let ws: WebSocket | undefined;
@@ -29,7 +46,8 @@ export function useLive() {
       try {
         if (last === null) {
           const card = await api<{ lastSeq: number }>('/matches/demo/scorecard');
-          last = Math.max(0, card.lastSeq - KEEP);
+          // Changed: continue from the last saved ball, so none appear twice.
+          last = Math.max(savedBalls().at(-1)?.seq ?? 0, card.lastSeq - KEEP);
         }
       } catch {
         setStatus('error');
