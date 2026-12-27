@@ -3,6 +3,7 @@ import { nextBall, type Ball } from './engine.js';
 import { publish } from './hub.js';
 import { bucketFor, finishedOver, pointsFor, BUCKETS } from './predict-rules.js';
 import { queueCommentary } from './commentary.js';
+import { summarise } from './summary.js';
 
 const INTERVAL_MS = 2500;
 const COLUMNS = 'seq, cycle, innings, over_no, ball_no, batter, bowler, runs_bat, extras, extra_type, wicket';
@@ -62,6 +63,7 @@ export async function bowl(matchId = 'demo'): Promise<Ball> {
     cache = { matchId, lastSeq: b.seq, balls };
     publish(matchId, b);
     queueCommentary(matchId, b);
+    summarise(matchId, balls).catch((err) => console.error('Summary:', err.message));
     return b;
   } catch (err) {
     await client.query('rollback').catch(() => {});

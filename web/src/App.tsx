@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Ball, Session } from './api';
 import { Ask, ChatPanel, Feed, Predict } from './Panels';
 import { useLive } from './useLive';
+import { Summary } from './Summary';
 
 const TEAMS = ['Mumbai Mavericks', 'Chennai Chargers'];
 const TABS = ['Feed', 'Predict', 'Chat', 'Ask'] as const;
@@ -82,7 +83,12 @@ export default function App() {
       </nav>
 
       <section>
-        {tab === 'Feed' && <Feed balls={balls} />}
+        {tab === 'Feed' && (
+          <>
+            <Summary refresh={`${last?.cycle}-${innings}-${last?.over_no}`} />
+            <Feed balls={balls} />
+          </>
+        )}
         {tab === 'Predict' && (
           <Predict overKey={`${last?.cycle}-${innings}-${last?.over_no}`} session={session} onLogin={onLogin} />
         )}

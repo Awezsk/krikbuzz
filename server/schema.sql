@@ -56,3 +56,12 @@ create table if not exists chat_messages (
 create index if not exists chat_by_match on chat_messages (match_id, created_at);
 
 insert into matches (id) values ('demo') on conflict (id) do nothing;
+
+create table if not exists innings_summaries (
+  match_id text not null references matches(id),
+  cycle int not null,
+  innings int not null,
+  summary text not null,
+  highlights jsonb not null,
+  primary key (match_id, cycle, innings)
+);
