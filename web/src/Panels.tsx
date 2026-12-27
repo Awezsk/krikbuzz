@@ -93,7 +93,6 @@ export function Predict({ overKey, session, onLogin }: Auth & { overKey: string 
   const [note, setNote] = useState('');
 
   useEffect(() => {
-    setNote('');
     api<Over>('/matches/demo/predictions/open').then(setOpen).catch((e) => setNote(message(e)));
     api<{ leaderboard: Row[] }>('/matches/demo/leaderboard')
       .then((d) => setRows(d.leaderboard)).catch((e) => setNote(message(e)));
@@ -149,13 +148,33 @@ export function ChatPanel({ chat, session, onLogin }: Auth & { chat: Chat[] }) {
 
 export function Ask({ session, onLogin }: Auth) {
   const [log, setLog] = useState<{ q: string; a: string }[]>([]);
+  const [note, setNote] = useState('');
   if (!session) return <Login onLogin={onLogin} />;
+
+  async function ask(question: string) {
+    const { answer } = await api<{ answer: string }>('/matches/demo/ask', { question }, session!.token);
+    setLog((old) => [{ q: question, a: answer }, ...old]);
+  }
+
+  // Voice input uses the browser's speech recognition, where it has one.
+  const Speech = (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition;
+  function listen() {
+    const speech = new Speech();
+    speech.lang = 'en-IN';
+    speech.onresult = (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => {
+      setNote('');
+      ask(e.results[0][0].transcript).catch((err) => setNote(message(err)));
+    };
+    speech.onerror = () => setNote('Could not hear you. Allow the microphone and try again.');
+    speech.start();
+    setNote('Listening…');
+  }
+
   return (
     <>
-      <Send label="Who is the top scorer?" button="Ask" onSend={async (question) => {
-        const { answer } = await api<{ answer: string }>('/matches/demo/ask', { question }, session.token);
-        setLog((old) => [{ q: question, a: answer }, ...old]);
-      }} />
+      <Send label="Who is the top scorer?" button="Ask" onSend={ask} />
+      {Speech && <button type="button" className="bucket" onClick={listen}>🎤 Ask by voice</button>}
+      <p role="status">{note}</p>
       <ul className="chat" aria-live="polite">
         {log.map((x, i) => <li key={log.length - i}><strong>{x.q}</strong><br />{x.a}</li>)}
       </ul>

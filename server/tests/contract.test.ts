@@ -3,6 +3,7 @@ import type { AddressInfo } from 'node:net';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { WebSocket } from 'ws';
+import { bowl } from '../src/simulator.js';
 
 // Runs before the imports, so tests never use your AI quota.
 vi.hoisted(() => {
@@ -45,6 +46,7 @@ function listen(since: number, count: number, onOpen?: () => void) {
 
 beforeAll(async () => {
   await new Promise<void>((done) => server.listen(0, done));
+  for (let i = 0; i < 3; i++) await bowl();
   const res = await api.post('/api/auth/signup').send(user);
   auth = { Authorization: `Bearer ${res.body.token}` };
 });
