@@ -94,3 +94,4 @@ export function broadcast(matchId: string, message: object) {
     if (client.ws.readyState === WebSocket.OPEN) client.ws.send(data);
   }
 }
+export const fansWatching = (matchId: string) => rooms.get(matchId)?.size ?? 0;
