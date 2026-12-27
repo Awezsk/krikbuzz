@@ -38,7 +38,7 @@ export function totals(balls: Ball[]) {
   };
 }
 
-function inningsOver(balls: Ball[], target: number | null) {
+export function inningsOver(balls: Ball[], target: number | null) {
   const t = totals(balls);
   return t.wickets >= 10 || t.legalBalls >= MAX_OVERS * 6 || (target !== null && t.runs >= target);
 }

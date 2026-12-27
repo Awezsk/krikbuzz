@@ -1,6 +1,7 @@
 import express, { type ErrorRequestHandler } from 'express';
 import { authRouter, requireAdmin, requireAuth } from './auth.js';
 import { matchRouter } from './matches.js';
+import { predictionRouter } from './predictions.js';
 
 export const app = express();
 app.use(express.json({ limit: '10kb' }));
@@ -11,6 +12,7 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/auth', authRouter);
 app.use('/api/matches', matchRouter);
+app.use('/api/matches', predictionRouter);
 
 app.get('/api/admin/ping', requireAuth, requireAdmin, (_req, res) => {
   res.json({ ok: true });

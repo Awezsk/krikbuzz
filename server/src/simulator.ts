@@ -1,6 +1,7 @@
 import { pool } from './db.js';
-import { publish } from './hub.js';
 import { nextBall, type Ball } from './engine.js';
+import { publish } from './hub.js';
+import { bucketFor, finishedOver, pointsFor, BUCKETS } from './predict-rules.js';
 
 const INTERVAL_MS = 2500;
 const COLUMNS = 'seq, cycle, innings, over_no, ball_no, batter, bowler, runs_bat, extras, extra_type, wicket';
@@ -42,9 +43,22 @@ export async function bowl(matchId = 'demo'): Promise<Ball> {
       'update matches set cycle = $2, innings = $3, over_no = $4, last_seq = $5 where id = $1',
       [matchId, b.cycle, b.innings, b.over_no, b.seq]
     );
+    // Score predictions in the same transaction as the ball that ends the over.
+    const balls = b.cycle === match.cycle ? [...history, b] : [b];
+    const done = finishedOver(balls);
+    if (done) {
+      const actual = bucketFor(done.runs);
+      for (const guess of BUCKETS) {
+        await client.query(
+          `update predictions set points = $6
+           where match_id = $1 and cycle = $2 and innings = $3 and over_no = $4 and bucket = $5`,
+          [matchId, done.cycle, done.innings, done.over, guess, pointsFor(guess, actual)]
+        );
+      }
+    }
     await client.query('commit');
 
-    cache = { matchId, lastSeq: b.seq, balls: b.cycle === match.cycle ? [...history, b] : [b] };
+    cache = { matchId, lastSeq: b.seq, balls };
     publish(matchId, b);
     return b;
   } catch (err) {
