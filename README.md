@@ -5,8 +5,8 @@ Live: https://krikbuzz-5a4i.onrender.com
 ## Test logins
 | Role | Email | Password |
 |---|---|---|
-| Fan | fan@krikbuzz.test | PUT-PASSWORD |
-| Admin | admin@krikbuzz.test | PUT-PASSWORD |
+| Fan | fan@krikbuzz.test | Awez1211# |
+| Admin | admin@krikbuzz.test | Pass@1211 |
 
 ## Setup
 Needs Node 22 and Postgres.
