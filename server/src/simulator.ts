@@ -78,7 +78,7 @@ export function startSimulator(onBall: (ball: Ball) => void) {
   const tick = async () => {
     const started = Date.now();
     try {
-      if (fansWatching('demo') || Date.now() - lastVisit < 600_000) onBall(await bowl());
+      onBall(await bowl());
     } catch (err) {
       console.error('Simulator error:', (err as Error).message);
     }
